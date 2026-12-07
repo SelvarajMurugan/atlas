@@ -1,0 +1,21 @@
+test_api_base_validation (test_github_pilot.Tests.test_api_base_validation) ... ok
+test_blob_tampering (test_github_pilot.Tests.test_blob_tampering) ... ok
+test_byte_cap (test_github_pilot.Tests.test_byte_cap) ... ok
+test_candidate_resolution (test_github_pilot.Tests.test_candidate_resolution) ... ok
+test_class_route (test_github_pilot.Tests.test_class_route) ... ok
+test_duplicate_path (test_github_pilot.Tests.test_duplicate_path) ... ok
+test_duplicate_repo (test_github_pilot.Tests.test_duplicate_repo) ... ok
+test_dynamic_class_route_unresolved (test_github_pilot.Tests.test_dynamic_class_route_unresolved) ... ok
+test_inventory_and_pinned_source (test_github_pilot.Tests.test_inventory_and_pinned_source) ... ok
+test_inventory_only (test_github_pilot.Tests.test_inventory_only) ... ok
+test_jwt_signature (test_github_pilot.Tests.test_jwt_signature) ... ok
+test_overprivileged_token (test_github_pilot.Tests.test_overprivileged_token) ... ok
+test_truncated_tree (test_github_pilot.Tests.test_truncated_tree) ... ok
+test_unknown_id (test_github_pilot.Tests.test_unknown_id) ... ok
+test_unsafe_path (test_github_pilot.Tests.test_unsafe_path) ... ok
+test_wrong_org (test_github_pilot.Tests.test_wrong_org) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.637s
+
+OK

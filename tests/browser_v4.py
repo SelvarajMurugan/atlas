@@ -1,0 +1,31 @@
+"""Offline browser acceptance; requires Python Playwright and Chromium. No external requests."""
+import argparse,json,os,tempfile
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+def run(html, screenshot=None):
+ checks=[];errors=[];requests=[]
+ with sync_playwright() as p:
+  browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox']);context=browser.new_context(viewport={'width':1440,'height':1000},accept_downloads=True);page=context.new_page()
+  page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:requests.append(r.url));page.route('http://**/*',lambda r:r.abort());page.route('https://**/*',lambda r:r.abort());page.set_content(Path(html).read_text(encoding='utf-8'),wait_until='load');page.get_by_role('heading',name='Account Web',exact=True).wait_for();assert page.locator('.route-card').count()==3;assert page.get_by_text('/signin',exact=True).count()>=1;checks.append('Offline startup and three HTTP hops')
+  if screenshot:page.screenshot(path=screenshot,full_page=False)
+  page.get_by_role('button',name='Request',exact=True).click();assert '"demo"' in page.locator('pre').inner_text();page.get_by_role('button',name='Response',exact=True).click();assert '"401"' in page.locator('pre').inner_text();page.get_by_role('button',name='DTO types',exact=True).click();assert 'identifier' in page.locator('pre').inner_text();checks.append('Contract request/response and DTO details')
+  with page.expect_download() as d:page.get_by_role('button',name='Export OpenAPI').click()
+  assert json.loads(Path(d.value.path()).read_text())['paths']['/api/auth/signin']['post']['responses']['200'];checks.append('OpenAPI download')
+  page.get_by_role('button',name='Mock simulator').click();page.locator('#mockscenario').select_option('failure');page.get_by_role('button',name='Run synthetic example').click();assert '401' in page.locator('pre').inner_text();assert 'SYNTHETIC_LOCAL_ONLY' in page.locator('pre').inner_text();checks.append('Mock simulation and disabled live execution')
+  page.locator('#search').fill('not-a-real-route');assert page.get_by_text('No HTTP contracts in this view.',exact=False).is_visible();page.get_by_role('button',name='Clear',exact=True).click();checks.append('API search')
+  page.locator('.route-card').first.locator('[data-ev]').first.click();assert page.get_by_role('heading',name='Source evidence').is_visible();assert page.locator('.hl').count()>=1;page.get_by_role('button',name='Close',exact=True).click();checks.append('Source evidence inspector')
+  for sid in ['web','bff','identity','token','audit']:
+   page.locator('[data-service="'+sid+'"]').click();page.get_by_role('button',name='Architecture',exact=True).click();assert page.locator('.graph-node').count()>=1;page.locator('.graph-node').first.click();assert page.get_by_role('heading',name='Source evidence').is_visible();page.get_by_role('button',name='Close',exact=True).click();page.get_by_role('button',name='Dependencies',exact=True).click();assert page.get_by_role('heading',name='Reverse callers & dependencies').is_visible()
+  checks.append('All five architecture workspaces and dependencies')
+  page.locator('[data-service="identity"]').click();page.get_by_role('button',name='Data & Kafka',exact=True).click();assert 'accounts' in page.locator('main').inner_text();assert 'demo.auth.completed' in page.locator('main').inner_text();page.get_by_role('button',name='Semantics',exact=True).click();assert 'DemoPolicy.validate(String)' in page.locator('main').inner_text();assert 'AMBIGUOUS' in page.locator('main').inner_text();checks.append('DB, Kafka and overload/ambiguity views')
+  page.locator('[data-service="bff"]').click();page.get_by_role('button',name='Data & Kafka',exact=True).click();assert 'WebRequest.email' in page.locator('main').inner_text();assert 'LoginRequest.identifier' in page.locator('main').inner_text();checks.append('Field transformation view')
+  page.locator('[data-service="identity"]').click();page.get_by_role('button',name='Sequence',exact=True).click();page.locator('#variant').select_option('success');assert 'TokenService.issue' in page.locator('main').inner_text();page.get_by_role('button',name='Next',exact=True).click();assert page.get_by_text('Step 2 of',exact=False).is_visible();page.get_by_role('button',name='Play',exact=True).click();page.wait_for_timeout(1000);assert page.get_by_text('Step 3 of',exact=False).is_visible();page.get_by_role('button',name='Pause',exact=True).click();page.locator('#variant').select_option('failure');assert 'TokenService.issue' not in page.locator('main').inner_text();page.locator('#variant').select_option('mfa');assert 'TokenService.issue' not in page.locator('main').inner_text();checks.append('Sequence step/playback and failure/MFA exclusion')
+  page.locator('[data-service="audit"]').click();page.locator('#variant').select_option('async');assert 'AuditConsumer.onEvent' in page.locator('main').inner_text();page.get_by_role('button',name='Routes & APIs',exact=True).click();assert 'No HTTP contracts' in page.locator('main').inner_text();checks.append('Asynchronous event-only service')
+  page.locator('[data-service="bff"]').click();page.get_by_role('button',name='Changes',exact=True).click();assert 'initial baseline' in page.locator('main').inner_text();page.get_by_role('button',name='Source',exact=True).click();assert 'atlas-v4/Contracts.java' in page.locator('main').inner_text();checks.append('Version and supplemental evidence views')
+  page.set_viewport_size({'width':390,'height':844});page.get_by_role('button',name='Routes & APIs',exact=True).click();assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth+2');checks.append('Mobile-width layout')
+  assert not errors,errors;assert not any(x.startswith(('http://','https://')) for x in requests),requests;checks.append('No JavaScript page errors or HTTP(S) requests');browser.close()
+ for c in checks:print('PASS',c)
+ print(f'{len(checks)}/{len(checks)} browser acceptance checks passed')
+if __name__=='__main__':
+ p=argparse.ArgumentParser();p.add_argument('html');p.add_argument('--screenshot');a=p.parse_args();run(a.html,a.screenshot)

@@ -1,0 +1,6 @@
+{
+  "serviceId": "audit",
+  "apiService": null,
+  "database": null,
+  "kafkaCluster": "demo-cluster"
+}

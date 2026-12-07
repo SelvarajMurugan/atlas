@@ -1,0 +1,11 @@
+PASS Five repositories and unsupported stack visible
+PASS Incoming/outgoing graph projections
+PASS Playback/pause/reset and reduced motion
+PASS Role and bilingual explanation controls
+PASS Source evidence inspector
+PASS Automatic repository onboarding and journey discovery
+PASS Automatic source update without rescan button
+PASS Automatic removal and UI refresh
+PASS Mobile-width layout
+PASS No external browser network requests or page errors
+10/10 V5 browser checks passed

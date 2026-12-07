@@ -1,0 +1,15 @@
+PASS Offline startup and three HTTP hops
+PASS Contract request/response and DTO details
+PASS OpenAPI download
+PASS Mock simulation and disabled live execution
+PASS API search
+PASS Source evidence inspector
+PASS All five architecture workspaces and dependencies
+PASS DB, Kafka and overload/ambiguity views
+PASS Field transformation view
+PASS Sequence step/playback and failure/MFA exclusion
+PASS Asynchronous event-only service
+PASS Version and supplemental evidence views
+PASS Mobile-width layout
+PASS No JavaScript page errors or HTTP(S) requests
+14/14 browser acceptance checks passed

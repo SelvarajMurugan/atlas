@@ -1,0 +1,4 @@
+{
+  "serviceAliases": {"demo-bff": [101], "demo-identity": [102]},
+  "frontendTargets": {"100": "demo-bff"}
+}

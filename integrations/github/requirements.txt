@@ -1,0 +1,2 @@
+# Resolve and lock via approved corporate registry; required for signed App and mutual TLS tests.
+cryptography>=45,<48

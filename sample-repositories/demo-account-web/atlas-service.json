@@ -1,0 +1,6 @@
+{
+  "serviceId": "web",
+  "apiService": "bff",
+  "database": null,
+  "kafkaCluster": "demo-cluster"
+}

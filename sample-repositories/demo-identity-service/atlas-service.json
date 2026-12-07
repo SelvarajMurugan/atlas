@@ -1,0 +1,6 @@
+{
+  "serviceId": "identity",
+  "apiService": null,
+  "database": "account-db",
+  "kafkaCluster": "demo-cluster"
+}
