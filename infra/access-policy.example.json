@@ -1,0 +1,21 @@
+{
+  "sso": {
+    "proxy_sha256": "REPLACE_WITH_PINNED_PROXY_CLIENT_CERT_SHA256",
+    "issuer": "https://identity.example.invalid",
+    "audience": "atlas-reader",
+    "client_id": "atlas-proxy",
+    "keys": {"key-1": "/etc/atlas/access-token-public.pem"},
+    "revoked": []
+  },
+  "sources": {
+    "north": {
+      "state": "/var/lib/atlas/north/state.sqlite",
+      "scope": "github:north:123:https://api.github.com:selected=101,102",
+      "allowAI": false,
+      "datadog": {"site": "datadoghq.com", "environment": "qa", "services": {"orders":"github:north:101","billing":"github:north:102"}}
+    }
+  },
+  "viewers": {
+    "sso:REPLACE_WITH_ISSUER_NUL_SUBJECT_SHA256": {"expires": 0, "repositories": {"north": [101]}}
+  }
+}

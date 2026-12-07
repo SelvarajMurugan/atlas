@@ -1,0 +1,27 @@
+[Unit]
+Description=Engineering Atlas reconciliation for %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=atlas-scan
+Group=atlas-read
+WorkingDirectory=/opt/atlas
+EnvironmentFile=/etc/atlas/watchers/%i.env
+ExecStart=/opt/atlas/.venv/bin/python -B -m v5.cli github-watch --state /var/lib/atlas/%i/state.sqlite --interval 300 --acknowledge-restricted-pilot $ATLAS_SCOPE
+Restart=on-failure
+RestartSec=15
+UMask=0077
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/atlas/%i
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+TasksMax=128
+MemoryMax=4G
+
+[Install]
+WantedBy=multi-user.target

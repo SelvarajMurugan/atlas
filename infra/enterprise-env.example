@@ -1,0 +1,16 @@
+# Internal test environment only; not a production manifest.
+ATLAS_MODE=enterprise
+ATLAS_OIDC_ISSUER=https://approved-sso.example.invalid/issuer
+ATLAS_OIDC_AUDIENCE=atlas-api
+ATLAS_REPO_GRANTS_FILE=/run/secrets/atlas-repo-grants.json
+ATLAS_JDBC_URL=jdbc:postgresql://approved-db.example.invalid:5432/atlas?sslmode=verify-full
+ATLAS_PG_USER=atlas
+ATLAS_NEO4J_URI=neo4j+s://approved-graph.example.invalid:7687
+ATLAS_NEO4J_USER=neo4j
+ATLAS_GITHUB_ENABLED=false
+ATLAS_GITHUB_API_BASE=https://approved-github.example.invalid/api/v3
+ATLAS_GITHUB_ORG=approved-organization
+ATLAS_GITHUB_APP_ID=
+ATLAS_GITHUB_INSTALLATION_ID=
+ATLAS_GITHUB_PRIVATE_KEY_FILE=/run/secrets/github-app-pkcs8.pem
+# Inject database passwords through approved secret manager. No credentials in chat or source control.

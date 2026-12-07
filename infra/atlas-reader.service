@@ -1,0 +1,26 @@
+[Unit]
+Description=Engineering Atlas authorized reader
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=atlas-reader
+Group=atlas-read
+WorkingDirectory=/opt/atlas
+EnvironmentFile=-/etc/atlas/reader.env
+ExecStart=/opt/atlas/.venv/bin/python -B -m v5.private_view --policy /etc/atlas/grants.json --cert /etc/atlas/reader.crt --key /etc/atlas/reader.key --ca /etc/atlas/proxy-ca.crt --port 8767
+Restart=on-failure
+RestartSec=5
+UMask=0077
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+TasksMax=64
+MemoryMax=2G
+
+[Install]
+WantedBy=multi-user.target

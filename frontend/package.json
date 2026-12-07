@@ -1,0 +1,6 @@
+{
+  "name":"atlas-enterprise-ui","private":true,"version":"2.0.0","type":"module",
+  "scripts":{"workspace":"tsc --noEmit && esbuild src/workspace.tsx --bundle --minify --format=iife --outfile=../v5/workspace.js","dev":"vite --host 127.0.0.1","build":"tsc --noEmit && vite build","preview":"vite preview --host 127.0.0.1"},
+  "dependencies":{"react":"19.1.1","react-dom":"19.1.1","@xyflow/react":"12.11.6","@reduxjs/toolkit":"2.8.2","react-redux":"9.2.0"},
+  "devDependencies":{"esbuild":"0.25.12","@types/react":"19.1.8","@types/react-dom":"19.1.6","@vitejs/plugin-react":"4.5.2","typescript":"5.8.3","vite":"6.3.6"}
+}

@@ -1,0 +1,15 @@
+# ADR 013 — Enterprise stack migration
+Status: implemented source, integration verification pending.
+
+## Decisions before implementation
+- Spring Boot 3.5 / Java 21 serves versioned APIs, controls scan execution and persists immutable published scan runs in PostgreSQL. Neo4j stores version-scoped technical nodes and edges, queried for neighbors. Use PostgreSQL publication as the visibility boundary; stage a uniquely identified graph first, then publish the PostgreSQL row in one transaction. Orphan graph runs require cleanup; never overwrite the previous publication on failure.
+- React/TypeScript + Vite + React Flow deliver a same-origin interactive explorer. The existing POC is preserved separately.
+- Use JDK compiler Tree API for Java syntax extraction and TypeScript Compiler API for TS/TSX. Do not compile or execute scanned repository code. The bounded cross-repository resolver is retained in Python as an isolated transitional worker. Its fixture-specific configuration, call resolution, guard selection and derived returns do not constitute a production call graph. This pragmatic deviation preserves tested behavior while replacing regex syntax discovery. A later ADR will migrate resolver logic to Java with symbol resolution and support real Spring/JPA/Servlet conventions.
+- Keep synthetic local repositories only. Persistent file AST cache is scoped to content hash + analyzer version, not a claim of incremental graph writes. Store snapshots and source evidence in PostgreSQL and versioned graph in Neo4j. No database/customer data access.
+- Provide opt-in GitHub App inventory adapter (read-only, installation token, paginated repository metadata). Actual private repository acquisition, ACL synchronization, webhook ingestion, and production scanning require separate review. Do not attach private repositories to the demo worker.
+- Datadog replay remains synthetic; live trace access/correlation and approved LLM provider are integration milestones, not silently simulated as live. Local explanations remain deterministic and source-based.
+- Demo mode is explicitly synthetic, loopback exposure only. Enterprise mode requires OIDC JWT with issuer/audience checks, server-configured repository grants, and conservative full-snapshot access: deny any mixed graph unless the caller may read all repositories. This prevents graph/AI leakage; partial authorized graph projection is future work. This is not yet a security certification. Require TLS, network policy, vault and approved deployment before real source ingestion.
+- Build from pinned dependency baselines with approved mirrors and generate lockfiles/SBOM in corporate CI; versions must pass internal security review. Docker Compose is a developer profile, not a production deployment manifest.
+
+## Acceptance boundaries
+1. Run native analyzer tests and fixture regression tests without external dependencies. 2. In an environment with Maven/npm/Docker, compile backend and frontend, run Spring tests and integration smoke script, verify PostgreSQL/Neo4j persistence and OAuth policies. 3. Only after authorization and real repository validation, claim enterprise production readiness.
