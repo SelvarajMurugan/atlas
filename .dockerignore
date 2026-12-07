@@ -1,0 +1,10 @@
+.env
+.state
+**/node_modules
+frontend/dist
+backend/target
+workers/java/classes
+**/__pycache__
+**/.git
+**/*.pem
+**/*.key

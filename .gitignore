@@ -1,0 +1,12 @@
+.env
+.state/
+node_modules/
+frontend/dist/
+backend/target/
+workers/java/classes/
+__pycache__/
+*.pyc
+*.pem
+*.key
+# Restricted pilot reports must be stored outside the repository.
+restricted-pilot/

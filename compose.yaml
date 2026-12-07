@@ -1,0 +1,60 @@
+# Local synthetic development only. Do not mount private repositories here.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: atlas
+      POSTGRES_USER: atlas
+      POSTGRES_PASSWORD: ${ATLAS_PG_PASSWORD:?Set ATLAS_PG_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atlas -d atlas"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [private]
+  neo4j:
+    image: neo4j:5-community
+    environment:
+      NEO4J_AUTH: neo4j/${ATLAS_NEO4J_PASSWORD:?Set ATLAS_NEO4J_PASSWORD in .env}
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 768m
+      NEO4J_server_memory_pagecache_size: 256m
+    volumes:
+      - graphdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_AUTH#*/}\" 'RETURN 1' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 24
+    networks: [private]
+  atlas:
+    build: .
+    environment:
+      ATLAS_MODE: demo
+      ATLAS_JDBC_URL: jdbc:postgresql://postgres:5432/atlas
+      ATLAS_PG_PASSWORD: ${ATLAS_PG_PASSWORD:?Set ATLAS_PG_PASSWORD in .env}
+      ATLAS_NEO4J_URI: bolt://neo4j:7687
+      ATLAS_NEO4J_PASSWORD: ${ATLAS_NEO4J_PASSWORD:?Set ATLAS_NEO4J_PASSWORD in .env}
+    ports: ["127.0.0.1:8080:8080"]
+    volumes:
+      - scannerstate:/app/state
+      - ./sample-repositories:/app/sample-repositories:ro
+      - ./v4-fixtures:/app/v4-fixtures:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+      neo4j: {condition: service_healthy}
+    read_only: true
+    tmpfs: [/tmp:mode=1777,size=256m]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    networks: [private, ingress]
+networks:
+  private:
+    internal: true
+  ingress: {}
+volumes:
+  pgdata:
+  graphdata:
+  scannerstate:
