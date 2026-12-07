@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Source Connections · Engineering Atlas</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .settings { max-width: 1120px; margin: auto; padding: clamp(20px, 4vw, 52px); }
+    h1 { font-size: clamp(28px, 4vw, 42px); letter-spacing: -.04em; margin: 0 0 12px; }
+    h2 { font-size: 19px; margin: 0 0 14px; }
+    p { line-height: 1.55; color: var(--muted); margin: 0 0 22px; }
+    .settings-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+    .settings-card { background: var(--atlas-panel); border: 1px solid var(--atlas-line);
+       border-radius: 12px; padding: clamp(16px, 3vw, 24px); align-self: start; }
+    fieldset { padding: 0; border: 0; margin: 0; min-width: 0; }
+    legend { padding: 0; font-weight: 650; margin-bottom: 8px; }
+    .identity { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+    .identity label { display: grid; gap: 6px; font-size: 14px; }
+    input:not([type=checkbox]), button { font: inherit; color: inherit; min-width: 0; }
+    input:not([type=checkbox]) { background: #101c2e; border: 1px solid var(--atlas-line);
+       border-radius: 7px; padding: 10px 12px; width: 100%; }
+    input[type=checkbox] { accent-color: var(--atlas-accent); }
+    .repository { display: flex; gap: 10px; align-items: center; padding: 10px 0;
+       border-bottom: 1px solid var(--atlas-line); overflow-wrap: anywhere; }
+    .repo-status { margin-left: auto; color: var(--muted); font-size: 12px; text-align: right; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    button { background: #30477a; border: 1px solid #6a83bf; border-radius: 8px;
+       padding: 8px 12px; cursor: pointer; }
+    button.secondary { background: transparent; border-color: var(--atlas-line); }
+    button:disabled { opacity: .55; cursor: default; }
+    #feedback { margin: 14px 0 0; }
+    #feedback.error { color: #ffc4c4; }
+    .connection-status { font-weight: 650; color: var(--atlas-ink); }
+    .discovery-grid { margin-bottom: 20px; }
+    .lookup-form { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; }
+    .lookup-form label { display: grid; flex: 1 1 220px; gap: 6px; }
+    .results { list-style: none; margin: 0; padding: 0; }
+    .results li { padding: 11px 0; border-bottom: 1px solid var(--atlas-line); overflow-wrap: anywhere; }
+    .results p { margin: 5px 0 0; font-size: 13px; }
+    .settings a { color: var(--atlas-accent); }
+    #lookup-status { margin: 14px 0 6px; }
+    .access-steps { margin: 0 0 16px; padding-left: 22px; color: var(--muted); line-height: 1.55; }
+    .access-steps li + li { margin-top: 8px; }
+    [hidden] { display: none !important; }
+    @media(max-width: 740px) { .settings-grid { grid-template-columns: 1fr; } }
+    @media(max-width: 390px) { .identity { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="settings">
+    <h1>Source Connections</h1>
+    <div class="settings-grid discovery-grid">
+      <section class="settings-card" aria-labelledby="public-heading">
+        <h2 id="public-heading">Public GitHub repositories</h2>
+        <p>Search by GitHub.com organization name. Public lookup uses no credentials.</p>
+        <form class="lookup-form" id="lookup-form">
+          <label>Public organization <input id="lookup-org" required maxlength="39" placeholder="e.g. github" autocomplete="off"></label>
+          <button id="lookup-submit" type="submit">Find repositories</button>
+        </form>
+        <nav id="recent-orgs" aria-label="Recent public organizations"></nav><p id="lookup-status" role="status"></p>
+        <p><a id="public-intelligence-link" href="/" hidden>View in Repository Intelligence</a></p>
+        <ul class="results" id="public-results" aria-label="Public repositories"></ul>
+        <div class="actions" id="lookup-pagination" hidden>
+          <button id="lookup-prev" type="button" class="secondary">Previous page</button>
+          <button id="lookup-next" type="button" class="secondary">Next page</button>
+        </div>
+      </section>
+      <aside class="settings-card" aria-labelledby="private-heading">
+        <h2 id="private-heading">Private repository access</h2>
+        <ol class="access-steps">
+          <li>An organization admin authorizes an approved GitHub App for selected repositories.</li>
+          <li>The operator configures the GitHub host, organization, App ID, installation ID, and a managed key reference in the approved server environment.</li>
+          <li>Atlas exchanges a signed App credential for short-lived, read-only installation tokens on the server.</li>
+        </ol>
+        <p>After an operator starts the restricted viewer, open its approved HTTPS address with your assigned client certificate. Switch organizations using the links above the repository inventory. Personal tokens, App keys, and installation tokens belong outside this browser.</p>
+        <a href="https://docs.github.com/en/apps/using-github-apps/installing-your-own-github-app"
+           target="_blank" rel="noopener noreferrer">GitHub App authorization guide</a>
+      </aside>
+    </div>
+    <div class="settings-grid">
+      <form class="settings-card" id="connection-form">
+        <h2>Simulated GitHub installation</h2>
+        <p>Practice selecting and indexing the bundled sample repositories locally.</p>
+        <fieldset id="controls" disabled>
+          <div class="identity">
+            <label>GitHub host <input id="host" name="host" required maxlength="100" autocomplete="off"></label>
+            <label>Organization <input id="organization" name="organization" required maxlength="100" autocomplete="off"></label>
+          </div>
+          <fieldset>
+            <legend>Authorized sample repositories</legend>
+            <div id="repositories"></div>
+          </fieldset>
+          <div class="actions">
+            <button id="save" type="submit">Connect and index</button>
+            <button id="disconnect" class="secondary" type="button" hidden>Disconnect</button>
+          </div>
+        </fieldset>
+        <p id="feedback" role="status">Loading sample installation…</p>
+      </form>
+      <aside class="settings-card">
+        <h2>Connection status</h2>
+        <p id="status" class="connection-status" aria-live="polite">Checking…</p>
+        <p id="last-scan" hidden></p>
+        <p>Repository selections are saved locally. Open the simulated organization to explore the indexed scope.</p>
+        <a href="/?source=installation">View indexed repositories in Repository Intelligence</a>
+      </aside>
+    </div>
+  </main>
+  <script>
+    'use strict';
+    const endpoint = '/api/demo/source-connection';
+    const byId = id => document.getElementById(id);
+    const controls = byId('controls');
+    const states = {
+      disconnected: 'Disconnected', indexed: 'Selected repositories indexed',
+      partial: 'Indexing complete with limited coverage', failed: 'Indexing failed'
+    };
+    const coverage = {
+      INDEXED: 'Indexed', PARTIAL: 'Partial coverage', UNAVAILABLE: 'Unavailable',
+      NOT_SELECTED: 'Outside selected scope'
+    };
+
+    function feedback(message, error = false) {
+      byId('feedback').textContent = message;
+      byId('feedback').classList.toggle('error', error);
+    }
+
+    function render(data) {
+      byId('host').value = data.host;
+      byId('organization').value = data.organization;
+      byId('status').textContent = states[data.status];
+      const lastScan = byId('last-scan');
+      lastScan.hidden = !data.checkedAt;
+      lastScan.textContent = data.checkedAt ? 'Last scan ' + new Date(data.checkedAt * 1000).toLocaleString() : '';
+      byId('save').textContent = data.connection ? 'Save scope and index' : 'Connect and index';
+      byId('disconnect').hidden = !data.connection;
+      const rows = data.repositories.map(repo => {
+        const row = document.createElement('label');
+        row.className = 'repository';
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.name = 'repository';
+        checkbox.value = repo.name;
+        checkbox.checked = repo.selected;
+        const name = document.createElement('span');
+        name.textContent = repo.name;
+        const state = document.createElement('span');
+        state.className = 'repo-status';
+        state.textContent = repo.selected && repo.status === 'NOT_SELECTED'
+          ? 'Awaiting successful index' : coverage[repo.status] || repo.status;
+        row.append(checkbox, name, state);
+        return row;
+      });
+      byId('repositories').replaceChildren(...rows);
+    }
+
+    async function request(body) {
+      const options = body ? {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)} : {cache: 'no-store'};
+      const response = await fetch(endpoint, options);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'The settings service is unavailable.');
+      render(data);
+      return data;
+    }
+
+    async function save(body) {
+      controls.disabled = true;
+      feedback(body.action === 'disconnect' ? 'Disconnecting…' : 'Indexing selected sample repositories…');
+      try {
+        const data = await request(body);
+        feedback(data.status === 'failed' ? 'Indexing failed. Save the scope again to retry.' : '', data.status === 'failed');
+      } catch (error) {
+        feedback(error.message, true);
+      } finally {
+        controls.disabled = false;
+      }
+    }
+
+    byId('connection-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const repositories = [...document.querySelectorAll('input[name="repository"]:checked')]
+        .map(input => input.value);
+      if (!repositories.length) {
+        feedback('Select at least one authorized repository.', true);
+        return;
+      }
+      save({action: 'connect', host: byId('host').value.trim().toLowerCase(),
+        organization: byId('organization').value.trim().toLowerCase(), repositories});
+    });
+    byId('disconnect').addEventListener('click', () => save({action: 'disconnect'}));
+    request().then(() => {
+      controls.disabled = false;
+      feedback('');
+    }).catch(() => feedback('Could not load the local settings. Reload to retry.', true));
+
+    function recentOrganizations(current){
+      try {
+        let names=JSON.parse(sessionStorage.getItem('atlas-public-orgs')||'[]');
+        if(current)names=[current,...names.filter(n=>n!==current)].slice(0,6);
+        sessionStorage.setItem('atlas-public-orgs',JSON.stringify(names));
+        const bar=byId('recent-orgs');
+        bar.replaceChildren();
+        if(names.length)bar.append('Recent in this tab · ');
+        for(const name of names){
+          const link=document.createElement('a');
+          link.href='/settings/sources?'+new URLSearchParams({organization:name});
+          link.textContent=name;
+          bar.append(link,'  ');
+        }
+      }catch{}
+    }
+    recentOrganizations();
+    let publicPage = null;
+    async function lookup(organization, page) {
+      const status = byId('lookup-status');
+      const pagination = byId('lookup-pagination');
+      const results = byId('public-results');
+      const intelligenceLink = byId('public-intelligence-link');
+      byId('lookup-submit').disabled = true;
+      pagination.hidden = true;
+      intelligenceLink.hidden = true;
+      results.replaceChildren();
+      status.textContent = 'Looking up public repositories…';
+      try {
+        const query = new URLSearchParams({organization, page});
+        const response = await fetch('/api/public/github/repositories?' + query);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'The public lookup failed.');
+        publicPage = data;
+        recentOrganizations(data.organization);
+        intelligenceLink.href = '/?' + new URLSearchParams({
+          organization: data.organization, page: data.page
+        });
+        intelligenceLink.hidden = false;
+        status.textContent = data.repositories.length
+          ? data.organization + ' · Page ' + data.page + ' · ' + data.repositories.length + ' public repositories'
+          : 'This page contains no public repositories. Private repositories require separate authorization.';
+        for (const repo of data.repositories) {
+          const row = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = repo.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = repo.name;
+          row.append(link);
+          const details = [repo.language, repo.archived ? 'Archived' : '', repo.description].filter(Boolean);
+          if (details.length) {
+            const metadata = document.createElement('p');
+            metadata.textContent = details.join(' · ');
+            row.append(metadata);
+          }
+          results.append(row);
+        }
+        byId('lookup-prev').disabled = data.page === 1;
+        byId('lookup-next').disabled = !data.hasNext;
+        pagination.hidden = data.page === 1 && !data.hasNext;
+      } catch (error) {
+        publicPage = null;
+        status.textContent = error.message;
+      } finally {
+        byId('lookup-submit').disabled = false;
+      }
+    }
+    byId('lookup-form').addEventListener('submit', event => {
+      event.preventDefault();
+      lookup(byId('lookup-org').value.trim(), 1);
+    });
+    byId('lookup-prev').addEventListener('click', () => lookup(publicPage.organization, publicPage.page - 1));
+    byId('lookup-next').addEventListener('click', () => lookup(publicPage.organization, publicPage.page + 1));
+    const returnContext = new URLSearchParams(location.search);
+    const requestedOrganization = returnContext.get('organization');
+    if (requestedOrganization) {
+      byId('lookup-org').value = requestedOrganization.slice(0, 39);
+      lookup(byId('lookup-org').value, returnContext.get('page') || '1');
+    }
+  </script>
+</body>
+</html>

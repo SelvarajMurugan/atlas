@@ -1,0 +1,1 @@
+{"environment":"synthetic-local","rules":[{"method":"POST","externalPath":"/api/auth/signin","targetService":"bff","targetPath":"/api/auth/signin"},{"method":"POST","externalPath":"/account/api/auth/signin","targetService":"bff","targetPath":"/api/auth/signin"}]}

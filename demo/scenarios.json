@@ -1,0 +1,1 @@
+{"journey":"Sign In","rootLabel":"Sign In","variants":{"success":{"label":"Successful sign in","guards":{"!account.valid()":false,"account.requiresMfa()":false}},"failure":{"label":"Invalid credentials","guards":{"!account.valid()":true,"account.requiresMfa()":false}},"mfa":{"label":"MFA challenge","guards":{"!account.valid()":false,"account.requiresMfa()":true}}}}

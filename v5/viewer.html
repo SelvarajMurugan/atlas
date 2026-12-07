@@ -1,0 +1,308 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Engineering Atlas · V5</title><style>
+:root{color-scheme:dark;font-family:Inter,Segoe UI,system-ui,sans-serif;background:#08111f;color:#e7eef9;--line:#263b52;--muted:#91a8c1;--accent:#78c5ed}*{box-sizing:border-box}body{margin:0}header{padding:26px 4vw;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}h1{font-size:28px;margin:4px 0}small,.muted{color:var(--muted)}.eyebrow{letter-spacing:2px;font-size:11px;color:#80bce8;text-transform:uppercase}main{max-width:1500px;margin:auto;padding:22px 4vw}.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:18px 0}.panel,.stat{min-width:0;background:#111f32;border:1px solid var(--line);border-radius:12px;padding:16px}.stat b{display:block;font-size:29px;color:#c1eaff}.layout{display:grid;grid-template-columns:285px minmax(0,1fr);gap:16px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,select,input{background:#1a3048;color:#e7f0fb;border:1px solid #35506d;border-radius:7px;padding:8px 12px;font:inherit}button{cursor:pointer}button:hover,button:focus-visible{background:#28516d}button[aria-pressed=true]{background:#24567a;border-color:#80c5eb}.repo{display:block;width:100%;text-align:left;margin:7px 0;padding:10px;overflow-wrap:anywhere}.repo small{display:block;margin-top:4px}.section{margin-top:18px}.graphwrap{overflow:auto;min-height:240px;margin-top:12px;background:#0b1627;border-radius:10px;border:1px solid var(--line)}svg{display:block;min-width:640px;width:100%;height:auto}.edge{stroke:#49667e;stroke-width:1.6;fill:none;marker-end:url(#arrow)}.edge.active{stroke:#65d8ef;stroke-width:4;stroke-dasharray:8 5;animation:flow 0.8s linear infinite}.node{fill:#17344d;stroke:#4a789b}.node.root{fill:#235779;stroke:#9ad9ff;stroke-width:2}.node.active{stroke:#80e3f8;stroke-width:3}svg text{fill:#e2edf9;font-size:12px;pointer-events:none}svg .kind{fill:#9ab9d2;font-size:10px}@keyframes flow{to{stroke-dashoffset:-26}}@media(prefers-reduced-motion:reduce){.edge.active{animation:none}}body.reduce .edge.active{animation:none}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{color:#9dbad5}h2{font-size:18px;margin:0 0 10px}h3{font-size:14px}.notice{background:#193044;padding:12px;border-radius:8px;color:#bfd9ea}.scroll{overflow:auto;max-height:280px}.status{color:#8ee2c0}code{overflow-wrap:anywhere}#root{max-width:100%}#evidence{overflow-wrap:anywhere}.graphwrap{min-width:0;width:100%}.toolbar label{max-width:100%}select{max-width:100%}@media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}header{align-items:flex-start;flex-direction:column}}
+</style></head><body><header><div><div class="eyebrow" id="workspace-label">Local sample workspace</div><h1>Repository Intelligence</h1><small>Explore repositories, candidate journeys, and how services connect.</small></div><div><span class="status" id="health">Connecting</span><br><small id="version">No snapshot</small></div></header><main><section class="panel atlas-source" aria-labelledby="source-heading">
+  <div>
+    <h2 id="source-heading">Source hierarchy</h2>
+    <p id="source-path" aria-live="polite">Local workspace › Sample repositories</p>
+  </div>
+  <nav aria-label="Repository sources">
+    <a href="/" id="local-source" aria-current="page">Local workspace</a>
+    <a href="/?source=installation" id="installation-source">Simulated GitHub organization</a>
+    <a href="/settings/sources" id="source-settings">Manage source connections</a>
+  </nav>
+</section>
+<section class="panel atlas-public-list" id="public-inventory" hidden>
+  <h2>Public repository inventory</h2>
+  <p>Discovery only. Repository graphs and source evidence are available for indexed sources.</p>
+  <p id="public-status" role="status"></p>
+  <ul id="public-repos"></ul>
+  <nav class="toolbar" aria-label="Public inventory pages">
+    <a id="public-prev" hidden>Previous page</a>
+    <a id="public-next" hidden>Next page</a>
+  </nav>
+</section><div id="indexed-content"><div class="notice">Automatically reconciled synthetic repositories. Graph playback shows discovered or candidate relationships, not observed execution. Real API calls and live AI are disabled in this demo.</div><div class="stats" id="stats"></div><div class="layout"><aside class="panel"><h2>Repository inventory</h2><input id="filter-repos" type="search" placeholder="Filter repositories" aria-label="Filter repositories" style="width:100%"><div id="repos"></div><div class="section"><h2>Candidate journeys</h2><div id="journeys"></div></div></aside><section class="panel"><div class="toolbar"><label>Perspective <select id="role"><option value="engineering">Engineering</option><option value="business">PM / PO</option><option value="architect">Architect</option><option value="lead">Tech lead</option><option value="qa">QA / Test</option><option value="director">Director</option></select></label><label>Language <select id="lang"><option value="en">English</option><option value="ko">한국어</option></select></label><label>Motion <input id="reduce" type="checkbox"> Reduce</label></div><h2 class="section">Relationship explorer</h2><div class="toolbar"><select id="root" aria-label="Select entity"></select><select id="direction" aria-label="Direction"><option value="both">Both directions</option><option value="incoming">Incoming</option><option value="outgoing">Outgoing</option></select><label>Depth <select id="depth"><option>1</option><option selected>2</option><option>3</option></select></label></div><div class="graphwrap"><svg id="graph" viewBox="0 0 840 420" aria-label="Relationship graph"></svg></div><div class="toolbar section"><button id="play">Play</button><button id="pause">Pause</button><button id="next">Next</button><button id="reset">Reset</button><label>Speed <select id="speed"><option value="1200">Normal</option><option value="600">Fast</option><option value="2000">Slow</option></select></label><small id="frame"></small></div><p class="notice" id="explanation"></p><h2>Source &amp; coverage</h2><div id="evidence"></div><div class="scroll section"><table><thead><tr><th>Entity</th><th>Type</th><th>Evidence status</th></tr></thead><tbody id="rows"></tbody></table></div></section></div>
+<section class="panel section" id="architecture">
+<h2>Service architecture</h2>
+<p>Candidate links from matching HTTP routes or event topics. Select either service to inspect its source.</p>
+<div id="services" class="scroll"></div>
+<p id="limits"></p>
+<details id="sync-details"><summary>Synchronization history</summary><p id="sync-at"></p><div id="history"></div></details>
+</section>
+<section id="replay-panel" class="panel section" aria-labelledby="replay-heading">
+  <h2 id="replay-heading">Execution scenarios</h2>
+  <p class="muted">Candidate paths follow source relationships. Sample scenarios illustrate possible outcomes. Neither establishes observed execution or timing.</p>
+  <p id="replay-empty" role="status">Waiting for the indexed sample.</p>
+  <div id="replay-controls" hidden><div id="sequence" class="scroll"></div>
+    <div class="toolbar">
+      <label>Scenario <select id="replay-choice"></select></label>
+      <button id="replay-play">Play scenario</button>
+      <button id="replay-pause">Pause scenario</button>
+      <button id="replay-next">Next phase</button>
+      <button id="replay-reset">Reset scenario</button>
+    </div>
+    <p class="notice" id="replay-current" role="status"></p>
+    <div class="scroll"><table>
+      <thead><tr><th>Phase</th><th>Illustrated action</th><th>Sample file</th></tr></thead>
+      <tbody id="replay-frames"></tbody>
+    </table></div>
+  </div>
+</section>
+</div></main><script>
+'use strict';let data=null,selected='',projection=[],links=[],index=-1,timer=null,shapeVersion='';const $=id=>document.getElementById(id);const elem=(tag,text)=>{let x=document.createElement(tag);x.textContent=text;return x};function add(parent,tag,text){let x=elem(tag,text);parent.append(x);return x}function resetPlay(){clearInterval(timer);timer=null;index=-1}function svg(tag,attrs){let el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(let [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el}function name(n){return $('role').value==='engineering'||$('role').value==='architect'?n.label:({HTTP_CALL:'Request',ENDPOINT:'API operation',SYMBOL:'Implementation',UI_ROUTE:'Customer page',FILE:'Source file',REPOSITORY:'Application',DATA_RESOURCE:'Data store',EVENT_CONSUMER:'Event processing'}[n.kind]||n.kind)+' · '+n.label}function selectNode(id){selected=id;$('root').value=id;resetPlay();renderGraph()}function functionality(journey){
+ const parts=journey.label.split(' ');
+ const action={GET:'View',POST:'Submit',PUT:'Replace',PATCH:'Update',DELETE:'Remove'}[parts[0]];
+ const words=parts.at(-1).split('/').filter(s=>s&&!/^v[0-9]+$/.test(s)&&!s.startsWith('{')&&!s.startsWith(':')).join(' ').replace(/[_-]/g,' ');
+ if(!words)return journey.label;
+ if(journey.entryKind==='EVENT_CONSUMER')return 'Process '+words;
+ if(journey.entryKind==='UI_ROUTE')return 'Open '+words;
+ return action?action+' '+words:journey.label;
+}
+function filterRepos(){
+ const query=$('filter-repos').value.toLowerCase();
+ for(const item of $('repos').querySelectorAll('button'))item.style.display=item.textContent.toLowerCase().includes(query)?'':'none';
+}
+$('filter-repos').oninput=filterRepos;
+function renderInventory(){if(!data)return;$('stats').replaceChildren();for(let [n,v] of Object.entries(data.stats)){let s=add($('stats'),'div','');s.className='stat';add(s,'small',n.toUpperCase());add(s,'b',String(v))}$('sync-details').hidden=!data.history;
+$('sync-at').textContent=data.createdAt?'Last scan · '+new Date(data.createdAt*1000).toLocaleString():'';
+$('history').replaceChildren();
+for(const event of data.history||[])add($('history'),'p',new Date(event.at*1000).toLocaleString()+' · '+event.outcome+' · '+event.changed+' repositories changed · '+Math.round(event.duration*1000)+' ms');
+if(shapeVersion===data.version)return;shapeVersion=data.version;renderArchitecture();renderReplay([...(data.syntheticScenarios||[]),...(data.candidatePaths||[])]);$('repos').replaceChildren();$('journeys').replaceChildren();$('root').replaceChildren();for(let n of data.nodes){let o=elem('option',n.label+' · '+n.kind);o.value=n.id;$('root').append(o)}if(!data.nodes.some(n=>n.id===selected))selected=data.journeys[0]?.root||data.nodes[0]?.id||'';$('root').value=selected;for(let r of data.repositories){let n=data.nodes.find(n=>n.kind==='REPOSITORY'&&n.repoId===r.id),b=add($('repos'),'button',r.name);b.className='repo';b.dataset.repo=r.id;add(b,'small',r.status+' · '+(r.languages.join(', ')||'Unknown stack'));add(b,'small',(r.frameworks.join(', ')||'No framework detected')+' · unsupported '+r.unsupported+' · failed '+r.failed);b.onclick=()=>selectNode(n.id)}filterRepos();for(let j of data.journeys){let b=add($('journeys'),'button',j.label);b.className='repo';add(b,'small','Candidate · '+j.entryKind);add(b,'small','Suggested purpose · '+functionality(j));b.onclick=()=>selectNode(j.root)}resetPlay();renderGraph()}
+function renderGraph(){if(!data)return;let root=data.nodes.find(n=>n.id===selected);renderSourcePath(root);for(const button of $('repos').querySelectorAll('button[data-repo]'))button.setAttribute('aria-pressed', String(button.dataset.repo === root?.repoId));let seen=new Set(root?[root.id]:[]),q=root?[[root.id,0]]:[],found=new Map(),depth=Number($('depth').value),dir=$('direction').value;while(q.length){let [id,d]=q.shift();if(d>=depth)continue;for(let e of data.edges){let t=dir!=='incoming'&&e.source===id?e.target:dir!=='outgoing'&&e.target===id?e.source:null;if(!t)continue;if(!seen.has(t)){if(seen.size>=24)continue;seen.add(t);q.push([t,d+1])}found.set(e.id,e)}}projection=[...seen].map(id=>data.nodes.find(n=>n.id===id));links=[...found.values()];draw();$('rows').replaceChildren();for(let n of projection){let tr=add($('rows'),'tr','');for(let x of [name(n),n.kind,n.status])add(tr,'td',x);tr.onclick=()=>selectNode(n.id)}$('evidence').replaceChildren();if(root?.evidence){for(let [k,v] of Object.entries(root.evidence))add($('evidence'),'div',k+': '+v)}else add($('evidence'),'small','Inventory record; no file evidence.');$('explanation').textContent=audienceExplanation(projection,links);}
+
+function audienceExplanation(nodes, edges) {
+  const role = $('role').value;
+  const ko = $('lang').value === 'ko';
+  const ids = new Set(nodes.map(node => node.repoId));
+  const repos = data.repositories.filter(repo => ids.has(repo.id));
+  const candidates = edges.filter(edge => edge.status === 'CANDIDATE').length;
+  const partial = repos.filter(repo => repo.status !== 'INDEXED').length;
+  const boundaries = edges.filter(edge => edge.repoIds.length > 1).length;
+  const entries = nodes.filter(node => ['UI_ROUTE', 'ENDPOINT', 'EVENT_CONSUMER'].includes(node.kind)).length;
+  const summaries = {
+    engineering: [`${nodes.length} entities and ${edges.length} relationships. Inspect source evidence and ${candidates} candidate links.`,
+      `항목 ${nodes.length}개, 관계 ${edges.length}개. 소스 근거와 후보 연결 ${candidates}개를 확인하세요.`],
+    architect: [`${repos.length} repositories and ${boundaries} cross-repository links in this view. Inspect source evidence for service boundaries and protocols.`,
+      `이 보기에는 저장소 ${repos.length}개와 저장소 간 연결 ${boundaries}개가 있습니다. 서비스 경계와 프로토콜의 소스 근거를 확인하세요.`],
+    business: [`${entries} possible entry points across ${repos.length} repositories. This is a possible customer-functionality map.`,
+      `저장소 ${repos.length}개에서 가능한 기능 진입점 ${entries}개를 발견했습니다. 고객 기능의 후보 지도입니다.`],
+    lead: [`${boundaries} cross-repository links and ${candidates} candidate relationships. Use incoming and outgoing views to choose what to verify before a change.`,
+      `저장소 간 연결 ${boundaries}개, 후보 관계 ${candidates}개. 변경하기 전에 들어오고 나가는 연결을 확인하세요.`],
+    qa: [`${entries} potential test entry points and ${candidates} candidate links. Use source evidence to select cases that need verification.`,
+      `테스트 진입점 후보 ${entries}개와 후보 연결 ${candidates}개가 있습니다. 소스 근거로 검증할 사례를 고르세요.`],
+    director: [`${repos.length} repositories in this view, including ${partial} with partial or unavailable indexing. Review coverage before drawing cross-team conclusions.`,
+      `이 보기의 저장소는 ${repos.length}개이며, 이 중 ${partial}개는 색인이 제한되었거나 사용할 수 없습니다. 팀 간 해석 전에 범위를 확인하세요.`]
+  };
+  const caution = ko ? ' 후보 관계는 실제 실행을 보장하지 않습니다.' : ' Candidate links need runtime verification.';
+  const prefix = ko ? '발견된 정보. ' : '';
+  return prefix + summaries[role][ko ? 1 : 0] + caution;
+}
+function draw(){let g=$('graph');g.replaceChildren();let defs=svg('defs',{}),m=svg('marker',{id:'arrow',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:5,markerHeight:5,orient:'auto'});m.append(svg('path',{d:'M0 0L10 5L0 10z',fill:'#83a8c5'}));defs.append(m);g.append(defs);let count=projection.length,positions=new Map();let w=840,h=Math.max(420,Math.ceil((count-1)/3)*86+100);g.setAttribute('viewBox',`0 0 ${w} ${h}`);projection.forEach((n,i)=>positions.set(n.id,i===0?[420,44]:[150+(i-1)%3*270,130+Math.floor((i-1)/3)*86]));let active=links[index];for(let e of links){let a=positions.get(e.source),b=positions.get(e.target);if(!a||!b)continue;let mid=(a[1]+b[1])/2;g.append(svg('path',{d:`M${a[0]} ${a[1]+(a[1]<b[1]?22:-22)} C${a[0]} ${mid} ${b[0]} ${mid} ${b[0]} ${b[1]+(a[1]<b[1]?-22:22)}`,class:'edge'+(active?.id===e.id?' active':''),'stroke-dasharray':e.status==='CANDIDATE'?'5 4':''}));}for(let n of projection){let [x,y]=positions.get(n.id),group=svg('g',{tabindex:0,role:'button','aria-label':n.label});group.append(svg('rect',{x:x-112,y:y-22,width:224,height:44,rx:7,class:'node'+(n.id===selected?' root':'')+(active&&(active.source===n.id||active.target===n.id)?' active':'')}));let t=svg('text',{x,y:y-2,'text-anchor':'middle'});t.textContent=name(n).slice(0,31);group.append(t);let k=svg('text',{x,y:y+12,'text-anchor':'middle',class:'kind'});k.textContent=n.kind+' · '+n.status;group.append(k);group.onclick=()=>selectNode(n.id);group.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectNode(n.id)}};g.append(group)}$('frame').textContent=active?`${index+1}/${links.length} · ${active.type} · ${active.status}`:'Relationship exploration · '+links.length+' links';}
+function step(){if(links.length){index=(index+1)%links.length;draw()}}$('play').onclick=()=>{if(!timer){step();timer=setInterval(step,Number($('speed').value))}};$('pause').onclick=()=>{clearInterval(timer);timer=null};$('next').onclick=step;$('reset').onclick=()=>{resetPlay();draw()};$('reduce').onchange=()=>{document.body.classList.toggle('reduce',$('reduce').checked);if($('reduce').checked){clearInterval(timer);timer=null}};for(let id of ['direction','depth','role','lang'])$(id).onchange=()=>{resetPlay();renderGraph()};$('root').onchange=()=>selectNode($('root').value);$('speed').onchange=()=>{clearInterval(timer);timer=null};async function poll(){try{if(restricted){
+const options={cache:'no-store',signal:AbortSignal.timeout(8000)};
+const orgs=await fetch('/organizations',options);
+if(!orgs.ok){$('org-links').replaceChildren();throw Error();}
+const names=await orgs.json();
+const org=sourceQuery.get('org')||names[0];
+$('org-links').replaceChildren();
+for(const n of names){const a=add($('org-links'),'a',n);a.href='/?'+new URLSearchParams({org:n});if(n===org)a.setAttribute('aria-current','page')}
+const res=await fetch('/snapshot?'+new URLSearchParams({org}),options);
+if(!res.ok)throw Error();
+data=await res.json();
+}else if(installationMode){let r=await fetch('/api/demo/installation-snapshot',{cache:'no-store'});if(!r.ok)throw Error();data=await r.json();}else{let r=await fetch('/snapshot',{cache:'no-store'});if(!r.ok)throw Error();data=await r.json();}$('health').textContent='● Reconciled';$('version').textContent=data.version.slice(0,12);renderInventory()}catch{$('health').textContent='Knowledge unavailable';data=null;shapeVersion='';selected='';$('filter-repos').value='';for(const id of ['services','limits','sync-at','history'])$(id).replaceChildren();projection=[];links=[];$('frame').textContent='';$('version').textContent='';renderSourcePath();resetPlay();renderReplay([]);for(let id of ['stats','repos','journeys','root','graph','rows','evidence'])$(id).replaceChildren();$('explanation').textContent='Waiting for verified inventory.'}finally{setTimeout(poll,2000)}}
+
+
+let replayScenarios = [], replayIndex = 0, replayTimer = null;
+const phaseNames = {REQUEST:'Request', RESPONSE:'Response', ERROR:'Error', ASYNC:'Asynchronous'};
+function renderArchitecture(){
+  const box=$('services');
+  box.replaceChildren();
+  const connections=data.architecture||[];
+  if(!connections.length)add(box,'p','No unique cross-repository matches in this scope.');
+  for(const link of connections.slice(0,100)){
+    const row=add(box,'div','');
+    row.className='toolbar section';
+    add(row,'button',link.from).onclick=()=>inspect(link.source);
+    add(row,'span','── '+phaseNames[link.kind]+' · '+link.label+' ──▶');
+    add(row,'button',link.to).onclick=()=>inspect(link.target);
+  }
+  $('limits').textContent=connections.length+' candidate links'+(connections.length>100?' · Showing first 100':'')+(data.pathsLimited?' · Path limit reached':'');
+}
+function inspect(id){
+  selectNode(id);
+  $('evidence').scrollIntoView({block:'center'});
+}
+function drawSequence(scenario){
+  const box=$('sequence');
+  box.replaceChildren();
+  if(!scenario.frames[0].start)return;
+  const lanes=[...new Set(scenario.frames.flatMap(f=>[f.start,f.end]))];
+  const width=220*lanes.length,height=60+60*scenario.frames.length;
+  const diagram=svg('svg',{width,height,viewBox:'0 0 '+width+' '+height,role:'img','aria-label':'Candidate sequence diagram'});
+  diagram.style.maxWidth=width+'px';diagram.style.minWidth=width+'px';
+  const x=n=>110+lanes.indexOf(n)*220;
+  function label(at,y,text,color){
+    const t=svg('text',{x:at,y,fill:color,'text-anchor':'middle','font-size':13});
+    t.textContent=text.length>27?text.slice(0,26)+'…':text;
+    diagram.append(t);
+  }
+  for(const lane of lanes){
+    label(x(lane),22,lane,'#263c70');
+    diagram.append(svg('line',{x1:x(lane),x2:x(lane),y1:32,y2:height,stroke:'#a6b3cd','stroke-dasharray':'4 4'}));
+  }
+  scenario.frames.forEach((f,i)=>{
+    const a=x(f.start), b=x(f.end),y=76+60*i,c=i===replayIndex?'#84e4cb':'#a6b6d6',d=Math.sign(b-a);
+    diagram.append(svg('line',{x1:a,x2:b,y1:y,y2:y,stroke:c,'stroke-width':i===replayIndex?4:1.5,'stroke-dasharray':f.kind==='ASYNC'?'6 4':'none'}));
+    diagram.append(svg('polygon',{points:b+','+y+' '+(b-11*d)+','+(y-6)+' '+(b-11*d)+','+(y+6),fill:c}));
+    label((a+b)/2,y-10,(i+1)+' · '+f.label.split(' · ').pop(),c);
+  });
+  box.append(diagram);
+}
+function stopReplay() {
+  clearInterval(replayTimer);
+  replayTimer = null;
+}
+function drawReplay() {
+  const scenario = replayScenarios.find(item => item.id === $('replay-choice').value);
+  if (!scenario) return;
+  drawSequence(scenario);const current = scenario.frames[replayIndex];
+  $('replay-current').textContent = (replayIndex + 1) + ' of ' + scenario.frames.length +
+    ' · ' + phaseNames[current.kind] + ' · ' + current.label;
+  $('replay-frames').replaceChildren();
+  scenario.frames.forEach((frame, index) => {
+    const row = add($('replay-frames'), 'tr', '');
+    if (index === replayIndex) row.setAttribute('aria-current', 'step');
+    add(row, 'td', phaseNames[frame.kind]);
+    add(row, 'td', frame.label);
+    const evidence = add(row, 'td', '');
+    if(frame.source)add(evidence,'button',frame.repository + '/' + frame.path).onclick=()=>inspect(frame.source);
+    else evidence.textContent=frame.repository + '/' + frame.path;
+  });
+  $('replay-next').disabled = replayIndex === scenario.frames.length - 1;
+}
+function renderReplay(scenarios) {
+  stopReplay();
+  $('sequence').replaceChildren();replayScenarios = scenarios;
+  replayIndex = 0;
+  const choice = $('replay-choice');
+  const previous = choice.value;
+  choice.replaceChildren();
+  $('replay-controls').hidden = !scenarios.length;
+  $('replay-empty').hidden = !!scenarios.length;
+  $('replay-empty').textContent = 'No matching path or scenario in this scope.';
+  $('replay-frames').replaceChildren();
+  $('replay-current').textContent = '';
+  for (const scenario of scenarios) {
+    const item = add(choice, 'option', scenario.title);
+    item.value = scenario.id;
+  }
+  if (scenarios.some(item => item.id === previous)) choice.value = previous;
+  drawReplay();
+}
+function advanceReplay() {
+  const scenario = replayScenarios.find(item => item.id === $('replay-choice').value);
+  if (!scenario) return;
+  if (replayIndex < scenario.frames.length - 1) replayIndex++;
+  if (replayIndex === scenario.frames.length - 1) stopReplay();
+  drawReplay();
+}
+$('replay-choice').onchange = $('replay-reset').onclick = () => {
+  stopReplay();
+  replayIndex = 0;
+  drawReplay();
+};
+$('replay-next').onclick = () => { stopReplay(); advanceReplay(); };
+$('replay-pause').onclick = stopReplay;
+$('replay-play').onclick = () => {
+  if (replayTimer || !replayScenarios.length) return;
+  if ($('reduce').checked || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    advanceReplay();
+    return;
+  }
+  if ($('replay-next').disabled) {
+    replayIndex = 0;
+    drawReplay();
+  }
+  replayTimer = setInterval(advanceReplay, Number($('speed').value));
+};
+$('reduce').addEventListener('change', () => { if ($('reduce').checked) stopReplay(); });
+$('speed').addEventListener('change', stopReplay);
+
+const sourceQuery = new URLSearchParams(location.search);
+const restricted=document.body.dataset.restricted==='true';
+const installationMode = !restricted && sourceQuery.get('source') === 'installation';
+const publicOrganization = !restricted && sourceQuery.get('organization');
+function renderSourcePath(root) {
+  const parts = restricted ? ['GitHub',data?.organization||'Checking access'] : installationMode
+    ? ['Simulated GitHub', 'atlas-sandbox', 'Selected repositories']
+    : ['Local workspace', 'Sample repositories'];
+  const repository = data?.repositories.find(item => item.id === root?.repoId);
+  if (repository) {
+    parts.push(repository.name);
+    if (root.evidence?.path && root.evidence.path !== root.label) parts.push(root.evidence.path);
+    if (root.kind !== 'REPOSITORY') parts.push(root.label);
+  }
+  $('source-path').textContent = parts.join(' › ');
+  if (installationMode && data && !data.repositories.length) {
+    $('repos').textContent = 'No indexed repositories. Select and index repositories in Source Connections.';
+  }
+}
+async function showPublicInventory(organization) {
+  const page = sourceQuery.get('page') || '1';
+  $('local-source').removeAttribute('aria-current');
+  $('indexed-content').hidden = true;
+  $('public-inventory').hidden = false;
+  $('source-path').textContent = 'GitHub.com › ' + organization + ' › Public repositories';
+  $('source-settings').href = '/settings/sources?' + new URLSearchParams({organization, page});
+  $('workspace-label').textContent = 'GitHub.com organization';
+  $('health').textContent = 'Public discovery';
+  $('version').textContent = '';
+  $('public-status').textContent = 'Looking up public repositories…';
+  try {
+    const response = await fetch('/api/public/github/repositories?' + new URLSearchParams({organization, page}));
+    const result = await response.json();
+    if (!response.ok) throw Error(result.error);
+    $('public-status').textContent = result.repositories.length
+      ? 'Page ' + result.page + ' · ' + result.repositories.length + ' public repositories'
+      : 'This page contains no public repositories.';
+    for (const repo of result.repositories) {
+      const row = add($('public-repos'), 'li', '');
+      const link = add(row, 'a', repo.name);
+      link.href = repo.url;
+      link.rel = 'noopener noreferrer';
+      link.target = '_blank';
+      if (repo.language || repo.archived) add(row, 'small', ' · ' + [repo.language, repo.archived ? 'Archived' : ''].filter(Boolean).join(' · '));
+    }
+    for (const [id, available, target] of [
+      ['public-prev', result.page > 1, result.page - 1],
+      ['public-next', result.hasNext, result.page + 1]
+    ]) {
+      $(id).hidden = !available;
+      if (available) $(id).href = '/?' + new URLSearchParams({organization: result.organization, page: target});
+    }
+  } catch (error) {
+    $('public-status').textContent = error.message || 'Public repository lookup failed.';
+  }
+}
+if(installationMode){
+  const link=document.querySelector('a[href="/workspace"]');
+  if(link)link.href='/workspace?source=installation';
+  const start=document.querySelector('a[href="/workspace#journeys"]');
+  if(start)start.href='/workspace?source=installation#journeys';
+}
+if(restricted){
+  if($('private-workspace'))$('private-workspace').href='/workspace'+location.search;
+  window.addEventListener('pagehide',()=>document.body.replaceChildren());
+  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
+  $('replay-panel').querySelector('p').textContent='Candidate paths show source dependencies. Runtime order and timing are unknown.';
+  poll();
+} else if (publicOrganization) {
+  showPublicInventory(publicOrganization);
+} else {
+  if (installationMode) {
+    $('local-source').removeAttribute('aria-current');
+    $('installation-source').setAttribute('aria-current', 'page');
+    $('workspace-label').textContent = 'Simulated GitHub installation';
+    $('source-path').textContent = 'Simulated GitHub › atlas-sandbox › Selected repositories';
+  }
+  poll();
+}</script></body></html>
